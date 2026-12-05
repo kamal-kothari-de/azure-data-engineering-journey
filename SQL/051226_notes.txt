@@ -1,0 +1,21 @@
+CREATE DATABASE kk;
+USE kk;
+
+CREATE TABLE sales (
+	customer_id VARCHAR(1),
+	order_date DATE,
+	product_id INTEGER
+);
+
+INSERT INTO sales 
+	(customer_id, order_date, product_id)
+VALUES 
+	('A','05-12-2026',101),
+	('A','05-12-2026',102),
+	('B','05-12-2026',103),
+	('B','06-12-2026',103);
+	
+SELECT 'first name','last name' 
+FROM hr;	// wont work , it assumes literal string first name and not the column 
+
+// we can use `first name` backticks or [first name]
