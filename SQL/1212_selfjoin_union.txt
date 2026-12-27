@@ -1,0 +1,183 @@
+2. Sample table: employee
+emp_id	emp_name	dept	salary
+1	Amit	IT	90000
+2	Rahul	IT	80000
+3	Neha	IT	80000
+4	Priya	HR	70000
+5	Karan	HR	60000
+6	Raj	HR	50000
+
+Level 1 – Beginner
+Q1. Assign a unique row number to every employee based on descending salary.
+select *,
+	ROW_NUMBER() OVER (ORDER BY salary DESC) as row_num
+from 
+	employee;
+
+Q2. Rank employees based on salary using RANK().
+select *,
+	RANK() OVER (ORDER BY salary DESC) as rnk
+from 
+	employee;
+
+Q3. Rank employees based on salary using DENSE_RANK().
+select *,
+	DENSE_RANK() OVER (ORDER BY salary DESC) as dense_rnk
+from 
+	employee;
+
+Q4. Find the average salary of each department alongside each employee.
+select *,
+	AVG(salary) OVER (PARTITION BY dept) as avg_sal
+from 
+	employee;
+
+Q5. Find the maximum salary of each department without using GROUP BY.
+select *,
+	MAX(salary) OVER (PARTITION BY dept) as max_sal
+from 
+	employee;
+	
+Level 2 – Intermediate
+Q6. Find the highest-paid employee in each department, including ties.
+
+with cte as (
+	select *,
+		DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) as rnk
+	from 
+		employee
+)
+select *
+from cte 
+where rnk=1;
+
+Q7. Find the second-highest distinct salary in each department.
+rnk-2
+
+Q8. Find employees whose salary is greater than their department's average salary.
+with cte as (
+	select *,
+		AVG(salary) OVER (PARTITION BY dept) as avg_dept_sal
+	from 
+		employee
+
+)
+select *
+from cte 
+where salary > avg_dept_sal;
+
+Q9. Find the difference between the current employee's salary and the previous employee's salary, ordered by emp_id.
+with cte as (
+select *,
+	LAG(salary) OVER (ORDER BY emp_id) as prev_sal
+from 
+	employee
+)
+select *,
+	salary - coalesce(prev_sal,0) as sal_diff 
+from cte ;
+
+Q10. Calculate the running total of salary within each department, ordered by emp_id.
+select *,
+	SUM(salary) OVER (PARTITION by dept 
+						ORDER BY emp_id) as running_total
+from employee;
+
+Level 3 – Interview questions
+Q11. Find the top 3 distinct salaries in each department.
+with cte as (
+	select *,
+		DENSE_RANK() OVER(PARTITION BY dept ORDER BY salary DESC) as rnk
+	from 
+		employee
+)
+select *
+from cte 
+where rnk<=3;
+
+Q12. Find duplicate records using ROW_NUMBER().
+
+Q13. Find the percentage contribution of each employee's salary to their department's total salary.
+
+Q14. Find employees earning the same salary as another employee.
+
+Q15. Find the difference between the highest and lowest salary in each department.
+
+Practice tables
+Table 1: employees_2025
+emp_id	emp_name	dept	salary
+1	Amit	IT	90000
+2	Rahul	HR	60000
+3	Neha	IT	80000
+4	Priya	Finance	70000
+Table 2: employees_2026
+emp_id	emp_name	dept	salary
+3	Neha	IT	80000
+4	Priya	Finance	70000
+5	Karan	HR	65000
+6	Raj	IT	75000
+Level 1: Basic UNION
+Q1. Combine all employee records from both tables using UNION.
+select * 
+from employees_2025
+UNION 
+select *
+from employees_2026;
+
+Q2. Combine all employee records from both tables using UNION ALL.
+
+Q3. Display only employee names from both tables without duplicates.
+select emp_name
+from employees_2025
+UNION 
+select emp_name
+from employees_2026;
+
+Q4. Display all employee names from both tables, including duplicates.
+Level 2: Intermediate
+Q5. Find employees who appeared in both years using UNION and UNION ALL. Compare the results.
+
+Q6. Combine employee IDs and names from both tables, but display only unique records.
+
+Q7. Combine employees from both tables and sort the final output by salary in descending order.
+
+Q8. Combine only IT department employees from both tables.
+Level 3: Interview-level
+Q9. Find employees who joined in either year, but remove duplicate employee records.
+
+Q10. Combine two tables where the columns are in different orders.
+dont use select *
+mention column names explicitly
+
+Q11. One table contains emp_id, emp_name, salary, while another contains emp_id, emp_name, dept. Combine them using UNION by handling the missing column.
+SELECT
+    emp_id,
+    emp_name,
+    salary,
+    NULL AS dept
+FROM employees_salary
+
+UNION
+
+SELECT
+    emp_id,
+    emp_name,
+    NULL AS salary,
+    dept
+FROM employees_department;
+
+Q12. Combine employee records from both years and add a new column called year to identify the source table.
+'2025' as year 
+
+Level 4: Real-world Data Engineer scenarios
+Q13. Combine daily sales records from January and February tables into one result.
+
+Q14. Combine customer records from two different source systems and remove exact duplicate records.
+
+Q15. Combine records from multiple tables while retaining duplicates, then identify which records occur more than once.
+
+Operator	Meaning
+UNION	All unique records from both
+UNION ALL	All records, including duplicates
+INTERSECT	Common records from both
+EXCEPT	Records in first query but not second
